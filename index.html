@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La colère des arbres</title>
+<link rel="stylesheet" href="Jeux_arbre.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+<audio id="musique" src="musique_jeux_arbre.mp3" loop></audio>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="hud">
+    <div id="hud-top-row">
+      <button id="pause-btn" title="Pause">⏸</button>
+      <div>Nombre d'arbres restant: <span id="tree-count">0</span></div>
+    </div>
+    <div id="lives-hud"></div>
+</div>
+  
+  </div>
+  <div id="score-display">SCORE<br><span id="score-val">0</span></div>
+  <div id="lives-display"></div>
+  <div id="active-bonus-display"></div>
+  <div id="wave-announce"></div>
+  <div id="health-bar">
+  <div id="health-bar-label">VIE</div>
+  <div id="health-bar-bg"><div id="health-bar-fill"></div></div>
+  <span id="health-bar-text">100 / 100</span>
+</div>
+  
+</div>
+
+<!-- Menu principal -->
+<div id="overlay">
+  <h1>🌲 La colère des arbres</h1>
+  <div class="subtitle">ILS VOUS EN VEULENT</div>
+  <div id="gameover-score" style="display:none"></div>
+
+  <!-- Menu de sélection (visible avant de jouer) -->
+  <div id="pre-game-menu">
+
+    <div class="menu-card" id="btn-start">
+      COMMENCER
+    </div>
+
+    <div class="menu-card" id="btn-shop">
+      🛒 MAGASIN
+    </div>  
+
+    <div class="menu-card-group">
+      <div class="menu-card-label">DIFFICULTÉ</div>
+      <div class="menu-card" id="difficulty-card">
+        <span id="difficulty-display">Moyen</span>
+        <div id="difficulty-dropdown" class="dropdown hidden">
+          <div class="dropdown-item" data-value="facile">Facile</div>
+          <div class="dropdown-item" data-value="moyen">Moyen</div>
+          <div class="dropdown-item" data-value="difficile">Difficile</div>
+          <div class="dropdown-item" data-value="impossible">Impossible</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" id="btn-special-modes">
+      MODE SPÉCIAUX
+    </div>
+  </div>
+
+  <button class="menu-btn" id="start-btn" style="display:none">REJOUER</button>
+</div>
+
+<!-- Écran choix bonus -->
+<div id="bonus-screen">
+  <h2>🎁 CHOISISSEZ UN BONUS</h2>
+  <div class="bs-sub">Vague terminée ! Sélectionnez une amélioration permanente.</div>
+  <div id="bonus-cards"></div>
+</div>
+
+<!-- Écran gestion bonus (>3 permanents) -->
+<div id="manage-screen">
+  <h2>⚡ GÉRER VOS BONUS</h2>
+  <div class="ms-sub">Vous avez plus de 3 bonus — cochez exactement 3 à activer.</div>
+  <div id="manage-count">0 / 3 sélectionnés</div>
+  <div id="manage-bonus-list"></div>
+  <button id="manage-confirm" disabled>✔ CONFIRMER (0/3)</button>
+</div>
+
+<!-- Écran question changement bonus -->
+<div id="change-screen">
+  <h2>🔄 CHANGER DE BONUS ?</h2>
+  <div class="cs-sub">Vos bonus actifs actuellement :</div>
+  <div class="cs-active-list" id="cs-active-list"></div>
+  <div class="cs-btns">
+    <button class="btn-yes" id="change-yes">OUI</button>
+    <button class="btn-no" id="change-no">NON</button>
+  </div>
+</div>
+
+<div id="special-screen">
+  <h2 id="special-screen-title">⚡ MODES SPÉCIAUX</h2>
+  <div class="ss-sub" id="special-screen-sub">Choisissez un mode de jeu alternatif.</div>
+  <div id="special-cards"></div>
+  <button id="special-back">← RETOUR</button>
+</div>
+
+<div id="shop-screen">
+  <div class="shop-header">
+    <div>
+      <h2>🛒 ARMURERIE</h2>
+      <div class="shop-sub">Achetez des armes et des munitions avant de partir au combat.</div>
+    </div>
+    <div class="shop-money">PIÈCES<br><span id="shop-money-val">💰 0</span></div>
+  </div>
+  <div id="shop-list"></div>
+  <button id="shop-back">← RETOUR</button>
+</div>
+
+<!-- Dans #pause-menu, ajoutez le bouton Paramètres -->
+<div id="pause-menu">
+  <h2>⏸ PAUSE</h2>
+  <button class="menu-btn" id="pause-resume-btn">▶ RETOUR AU JEU</button>
+  <button class="menu-btn" id="pause-settings-btn">⚙ PARAMÈTRES</button>
+  <button class="menu-btn pause-quit" id="pause-quit-btn">✖ QUITTER LA PARTIE</button>
+</div>
+
+<!-- Nouvel écran Paramètres -->
+<div id="settings-screen">
+  <div class="settings-box">
+    <div class="settings-header">
+      <h2>⚙ PARAMÈTRES</h2>
+      <button id="settings-close-x" title="Fermer">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-sidebar" id="settings-sidebar">
+        <div class="settings-cat active" data-cat="son">🔊 Paramètres son</div>
+        <div class="settings-cat" data-cat="affichage">🖥 Affichage</div>
+        <div class="settings-cat" data-cat="commandes">🎮 Commandes</div>
+      </div>
+      <div class="settings-content" id="settings-content">
+        <!-- généré dynamiquement en JS -->
+      </div>
+    </div>
+    <div class="settings-footer">
+      <span id="settings-unsaved-indicator">Modifications non sauvegardées</span>
+      <div class="settings-footer-btns">
+        <button class="btn-no" id="settings-cancel-btn">ANNULER</button>
+        <button class="btn-yes" id="settings-save-btn">✔ SAUVEGARDER</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Avertissement de sortie -->
+<div id="quit-warning">
+  <div class="qw-box">
+    <h2>⚠️ AVERTISSEMENT</h2>
+    <p>Si vous quittez la partie, <b>tout l'argent et les points amassés seront perdus</b>, ainsi que <b>toutes les ressources dépensées</b> (munitions et pièges utilisés).</p>
+    <div class="qw-btns">
+      <button class="btn-no" id="quit-warning-confirm">QUITTER</button>
+      <button class="btn-yes" id="quit-warning-back">RETOUR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Avertissement changements non sauvegardés (paramètres) -->
+<div id="settings-unsaved-warning">
+  <div class="qw-box">
+    <h2>⚠️ MODIFICATIONS NON SAUVEGARDÉES</h2>
+    <p>Vous avez modifié des paramètres sans les sauvegarder. Voulez-vous sauvegarder vos changements avant de quitter ?</p>
+    <div class="qw-btns">
+      <button class="btn-no" id="settings-unsaved-no">NON</button>
+      <button class="btn-yes" id="settings-unsaved-yes">OUI</button>
+    </div>
+  </div>
+</div>
+
+<script src="Jeux_arbre.js"></script>
+<script src="weapon_upgrade.js"></script>
+</body>
+</html>
